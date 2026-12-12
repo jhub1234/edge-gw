@@ -19,12 +19,23 @@ RUN curl -fsSL -o /tmp/nezha.zip \
     && chmod +x /usr/local/bin/nezha-agent \
     && rm -f /tmp/nezha.zip
 
+# Xray-core（VMess 代理内核，按架构选择对应包）
+RUN case "${TARGETARCH}" in \
+        amd64) XZIP="Xray-linux-64.zip" ;; \
+        arm64) XZIP="Xray-linux-arm64-v8a.zip" ;; \
+        *)     XZIP="Xray-linux-64.zip" ;; \
+    esac \
+    && curl -fsSL -o /tmp/xray.zip \
+        "https://github.com/XTLS/Xray-core/releases/latest/download/${XZIP}" \
+    && unzip -o /tmp/xray.zip xray -d /usr/local/bin/ \
+    && chmod +x /usr/local/bin/xray \
+    && rm -f /tmp/xray.zip
+
 RUN mkdir -p /web /opt/edge-gw
 
 COPY web/index.html /web/index.html
 COPY supervisord.conf /etc/supervisord.conf
 COPY entrypoint.sh /entrypoint.sh
-COPY run-web.sh /opt/edge-gw/run-web.sh
 COPY run-cloudflared.sh /opt/edge-gw/run-cloudflared.sh
 COPY run-nezha.sh /opt/edge-gw/run-nezha.sh
 

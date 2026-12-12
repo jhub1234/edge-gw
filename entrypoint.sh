@@ -14,6 +14,9 @@ if [ "$missing" -ne 0 ]; then
 fi
 
 export WEB_PORT="${WEB_PORT:-8001}"
+export VMESS_UUID="${VMESS_UUID:-b7e3c1f2-8a4d-4c6e-9f11-3d5a7c2b8e64}"
+export VMESS_PATH="${VMESS_PATH:-/vmess}"
+export VMESS_HOST="${VMESS_HOST:-producthu.liubo.cyou}"
 
 # nezha-agent 2.x 只接受配置文件，这里按 env 生成
 # debug: true 才会把 nezha 自身日志打到 stdout，便于排查连接问题
@@ -26,7 +29,38 @@ disable_force_update: true
 tls: false
 EOF
 
-echo "[entrypoint] booting edge-gw"
+# Xray：VMess over WebSocket（供 Cloudflare 隧道转发）
+cat > /opt/edge-gw/xray-config.json <<EOF
+{
+  "log": { "loglevel": "warning" },
+  "inbounds": [
+    {
+      "listen": "0.0.0.0",
+      "port": ${WEB_PORT},
+      "protocol": "vmess",
+      "settings": {
+        "clients": [ { "id": "${VMESS_UUID}", "alterId": 0 } ]
+      },
+      "streamSettings": {
+        "network": "ws",
+        "security": "none",
+        "wsSettings": { "path": "${VMESS_PATH}" }
+      }
+    }
+  ],
+  "outbounds": [
+    { "protocol": "freedom", "tag": "direct" },
+    { "protocol": "blackhole", "tag": "blocked" }
+  ]
+}
+EOF
+
+LINK_JSON=$(printf '{"v":"2","ps":"CF-edge-gw","add":"%s","port":"443","id":"%s","aid":"0","scy":"auto","net":"ws","type":"none","host":"%s","path":"%s","tls":"tls","sni":"%s"}' \
+  "${VMESS_HOST}" "${VMESS_UUID}" "${VMESS_HOST}" "${VMESS_PATH}" "${VMESS_HOST}")
+
+echo "[entrypoint] booting edge-gw (VMess/WS)"
 echo "[entrypoint] NZ_SERVER=${NZ_SERVER}  WEB_PORT=${WEB_PORT}"
+echo "[entrypoint] VMESS host=${VMESS_HOST} path=${VMESS_PATH} uuid=${VMESS_UUID}"
+echo "[entrypoint] VMESS_LINK=vmess://$(printf '%s' "$LINK_JSON" | base64 -w0)"
 
 exec supervisord -c /etc/supervisord.conf
