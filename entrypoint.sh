@@ -29,13 +29,4 @@ EOF
 echo "[entrypoint] booting edge-gw"
 echo "[entrypoint] NZ_SERVER=${NZ_SERVER}  WEB_PORT=${WEB_PORT}"
 
-# 诊断：测试到面板的 HTTP/2 (h2c) 是否可用（gRPC 依赖它）
-hostport="${NZ_SERVER#http://}"
-hostport="${hostport#https://}"
-echo "[diag] h2c test -> http://${hostport}/"
-curl -s -o /dev/null -w "[diag] http_version=%{http_version} code=%{http_code}\n" \
-  --http2-prior-knowledge --max-time 10 "http://${hostport}/" 2>/dev/null || echo "[diag] h2c request failed"
-echo "[diag] tcp test -> ${hostport}"
-(echo > /dev/tcp/${hostport%%:*}/${hostport##*:}) 2>/dev/null && echo "[diag] tcp ok" || echo "[diag] tcp fail"
-
 exec supervisord -c /etc/supervisord.conf
