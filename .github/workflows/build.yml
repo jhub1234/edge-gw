@@ -35,3 +35,11 @@ jobs:
           context: .
           push: true
           tags: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
+
+      - name: make package public
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh api -X PATCH /user/packages/container/edge-gw -f visibility=public \
+            || gh api -X PATCH /repos/jhub1234/edge-gw/packages/container/edge-gw -f visibility=public \
+            || echo "WARN: could not set package visibility via API"
