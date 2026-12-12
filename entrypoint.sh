@@ -26,6 +26,10 @@ client_secret: "${NZ_CLIENT_SECRET}"
 debug: true
 disable_auto_update: true
 disable_force_update: true
+skip_connection_count: true
+skip_procs_count: true
+disable_send_query: true
+report_delay: 3
 tls: false
 EOF
 
