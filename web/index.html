@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>edge-gw is running</title>
+  <style>
+    body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background:#0f172a; color:#e2e8f0; display:flex; align-items:center; justify-content:center; min-height:100vh; margin:0; }
+    .card { background:#1e293b; border:1px solid #334155; border-radius:12px; padding:2rem 2.5rem; max-width:480px; box-shadow:0 10px 30px rgba(0,0,0,.4); }
+    h1 { margin:0 0 .5rem; font-size:1.4rem; color:#38bdf8; }
+    .dot { display:inline-block; width:10px; height:10px; border-radius:50%; background:#22c55e; margin-right:.5rem; animation:pulse 1.5s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+    code { background:#0f172a; padding:.1rem .35rem; border-radius:4px; font-size:.85rem; }
+    p { line-height:1.6; color:#cbd5e1; }
+    .meta { font-size:.8rem; color:#64748b; margin-top:1.2rem; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1><span class="dot"></span>edge-gw 运行中</h1>
+    <p>容器已成功启动并通过 Cloudflare Tunnel 暴露。</p>
+    <p>探针 (nezha-agent) 正在上报到 <code>NZ_SERVER</code>。</p>
+    <p class="meta">served by python http.server · edge-gw</p>
+  </div>
+</body>
+</html>
