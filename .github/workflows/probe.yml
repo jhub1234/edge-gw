@@ -1,0 +1,30 @@
+name: probe nezha panel transport
+on:
+  workflow_dispatch:
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: h2c capability test
+        run: |
+          echo "=== plain HTTP/1.1 ==="
+          curl -sS -o /dev/null -w "http_version=%{http_version} code=%{http_code}\n" --http1.1 --max-time 15 "http://bo88.eu.cc:8008/" || echo "HTTP1.1_FAIL"
+          echo "=== HTTP/2 prior knowledge (h2c) ==="
+          curl -sS -o /dev/null -w "http_version=%{http_version} code=%{http_code}\n" --http2-prior-knowledge --max-time 15 "http://bo88.eu.cc:8008/" || echo "H2C_FAIL"
+
+      - name: run nezha agent with dummy secret
+        run: |
+          set -e
+          curl -fsSL -o a.zip "https://github.com/nezhahq/agent/releases/latest/download/nezha-agent_linux_amd64.zip"
+          unzip -oq a.zip
+          cat > config.yml <<'EOF'
+          server: "bo88.eu.cc:8008"
+          client_secret: "dummy-secret-for-transport-test"
+          debug: true
+          disable_auto_update: true
+          disable_force_update: true
+          tls: false
+          EOF
+          chmod +x nezha-agent
+          echo "===== agent output (25s) ====="
+          timeout 25 ./nezha-agent -c config.yml 2>&1 | head -40 || true
