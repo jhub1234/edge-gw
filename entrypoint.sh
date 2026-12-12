@@ -16,9 +16,11 @@ fi
 export WEB_PORT="${WEB_PORT:-8001}"
 
 # nezha-agent 2.x 只接受配置文件，这里按 env 生成
+# debug: true 才会把 nezha 自身日志打到 stdout，便于排查连接问题
 cat > /opt/edge-gw/nezha-config.yml <<EOF
 server: "${NZ_SERVER}"
 client_secret: "${NZ_CLIENT_SECRET}"
+debug: true
 disable_auto_update: true
 disable_force_update: true
 tls: false
