@@ -1,5 +1,10 @@
 #!/bin/bash
-# nezha-agent 2.x 已取消 -s/-p 参数，改为读取配置文件；
-# 但它内置支持 NZ_ 前缀环境变量（NZ_SERVER / NZ_CLIENT_SECRET），
-# 因此这里直接无参启动即可。
-exec /usr/local/bin/nezha-agent -c /opt/edge-gw/nezha-config.yml
+# NZ_AGENT_VARIANT=v1 → 老面板（-s/-p 参数）
+# NZ_AGENT_VARIANT=v2（默认）→ 新面板（配置文件，原生支持 NZ_* 环境变量）
+if [ "${NZ_AGENT_VARIANT}" = "v1" ]; then
+  echo "[nezha] using v1 agent (-s/-p mode)"
+  exec /usr/local/bin/nezha-agent-v1 -s "$NZ_SERVER" -p "$NZ_CLIENT_SECRET"
+fi
+
+echo "[nezha] using v2 agent (config file mode)"
+exec /usr/local/bin/nezha-agent-v2 -c /opt/edge-gw/nezha-config.yml

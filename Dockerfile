@@ -12,12 +12,21 @@ RUN curl -fsSL -o /usr/local/bin/cloudflared \
       "https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-${TARGETARCH}" \
     && chmod +x /usr/local/bin/cloudflared
 
-# nezha-agent（按架构下载对应压缩包）
-RUN curl -fsSL -o /tmp/nezha.zip \
+# nezha-agent v2（最新，配置文件方式）
+RUN curl -fsSL -o /tmp/nezha2.zip \
       "https://github.com/nezhahq/agent/releases/latest/download/nezha-agent_linux_${TARGETARCH}.zip" \
-    && unzip -o /tmp/nezha.zip -d /usr/local/bin/ \
-    && chmod +x /usr/local/bin/nezha-agent \
-    && rm -f /tmp/nezha.zip
+    && unzip -o /tmp/nezha2.zip -d /tmp/n2/ \
+    && mv /tmp/n2/nezha-agent /usr/local/bin/nezha-agent-v2 \
+    && chmod +x /usr/local/bin/nezha-agent-v2 \
+    && rm -rf /tmp/nezha2.zip /tmp/n2
+
+# nezha-agent v1（兼容老面板，-s/-p 参数方式）
+RUN curl -fsSL -o /tmp/nezha1.zip \
+      "https://github.com/nezhahq/agent/releases/download/v1.15.0/nezha-agent_linux_${TARGETARCH}.zip" \
+    && unzip -o /tmp/nezha1.zip -d /tmp/n1/ \
+    && mv /tmp/n1/nezha-agent /usr/local/bin/nezha-agent-v1 \
+    && chmod +x /usr/local/bin/nezha-agent-v1 \
+    && rm -rf /tmp/nezha1.zip /tmp/n1
 
 # Xray-core（VMess 代理内核，按架构选择对应包）
 RUN case "${TARGETARCH}" in \
