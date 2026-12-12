@@ -5,17 +5,24 @@ jobs:
   smoke:
     runs-on: ubuntu-latest
     steps:
-      - name: inspect + boot
+      - name: boot with dummy env
         run: |
           docker pull boxu69/edge-gw:latest
-          echo "===== binary inspection ====="
-          docker run --rm --entrypoint sh boxu69/edge-gw:latest -c 'ls -la /entrypoint.sh /usr/local/bin/cloudflared /usr/local/bin/nezha-agent 2>&1; echo "cloudflared:"; /usr/local/bin/cloudflared --version 2>&1 | head -2; echo "nezha:"; /usr/local/bin/nezha-agent --version 2>&1 | head -5; echo "supervisord:"; supervisord --version 2>&1; echo "python:"; python3 --version 2>&1; echo "bash:"; bash --version | head -1'
-          echo "===== boot test (dummy env) ====="
-          docker run -d --name smoke -e CF_TUNNEL_TOKEN=dummy -e NZ_SERVER=dummy:1 -e NZ_CLIENT_SECRET=dummy -e WEB_PORT=8001 boxu69/edge-gw:latest
-          sleep 15
-          echo "----- logs (tail 40) -----"
-          docker logs smoke 2>&1 | tail -40 || true
-          echo "----- container still running? -----"
+          docker run -d --name smoke \
+            -e CF_TUNNEL_TOKEN=dummy \
+            -e NZ_SERVER=dummy.example.com:8008 \
+            -e NZ_CLIENT_SECRET=dummysecret \
+            -e WEB_PORT=8001 \
+            boxu69/edge-gw:latest
+          sleep 25
+          echo "----- logs -----"
+          docker logs smoke 2>&1 | tail -60 || true
+          echo "----- nezha flag error check -----"
+          if docker logs smoke 2>&1 | grep -q "flag provided but not defined"; then
+            echo "NEZHA_FLAG_ERROR=YES"
+          else
+            echo "NEZHA_FLAG_ERROR=NO"
+          fi
+          echo "----- status -----"
           docker ps -a --filter name=smoke --format '{{.Status}}' || true
-          docker kill smoke 2>/dev/null || true
           docker rm -f smoke 2>/dev/null || true

@@ -14,7 +14,15 @@ if [ "$missing" -ne 0 ]; then
 fi
 
 export WEB_PORT="${WEB_PORT:-8001}"
-export NZ_AGENT_EXTRA="${NZ_AGENT_EXTRA:-}"
+
+# nezha-agent 2.x 只接受配置文件，这里按 env 生成
+cat > /opt/edge-gw/nezha-config.yml <<EOF
+server: "${NZ_SERVER}"
+client_secret: "${NZ_CLIENT_SECRET}"
+disable_auto_update: true
+disable_force_update: true
+tls: false
+EOF
 
 echo "[entrypoint] booting edge-gw"
 echo "[entrypoint] NZ_SERVER=${NZ_SERVER}  WEB_PORT=${WEB_PORT}"
