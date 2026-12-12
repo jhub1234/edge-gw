@@ -6,29 +6,24 @@ on:
   workflow_dispatch:
 
 env:
-  REGISTRY: ghcr.io
-  IMAGE_NAME: ${{ github.repository }}
+  IMAGE_NAME: boxu69/edge-gw
 
 jobs:
   build:
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      packages: write
     steps:
       - name: checkout
         uses: actions/checkout@v4
 
-      - name: login to ghcr
+      - name: login to docker hub
         uses: docker/login-action@v3
         with:
-          registry: ${{ env.REGISTRY }}
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
+          username: boxu69
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
 
       # 经典 docker build/push 强制产出 Docker v2 schema2 清单，
       # 避免 buildx 默认的 OCI 媒体类型导致部分 PaaS 校验失败。
       - name: build and push
         run: |
-          docker build -t ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest .
-          docker push ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
+          docker build -t ${{ env.IMAGE_NAME }}:latest .
+          docker push ${{ env.IMAGE_NAME }}:latest
